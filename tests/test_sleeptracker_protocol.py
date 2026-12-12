@@ -552,3 +552,25 @@ def test_status_reads_motor_pulse_counts_and_sync() -> None:
     kept = p.status({"body": {"snapshots": [{"massagePattern": 1}]}}, 0, state)
     assert kept["head_pulse_count"] == 5609
     assert "wireless_sync" in kept
+
+
+
+def test_seek_sends_one_pulse_count_statement() -> None:
+    value = json.loads(p.seek({"head": 6000}, 0, "tok"))
+    assert value["wsCommand"] == "motor-animation"
+    assert value["request"]["statement"]["statements"] == [
+        {
+            "type": "command",
+            "command": {
+                "pulseCounts": {
+                    "position": {"side": 0},
+                    "pulseCountSettings": [{"location": "head", "pulseCount": 6000}],
+                }
+            },
+            "startDelayMs": 0,
+        }
+    ]
+    with pytest.raises(ValueError):
+        p.seek({"head": p.MAX_PULSE_COUNT + 1}, 0, None)
+    with pytest.raises(ValueError):
+        p.seek({"side": 1}, 0, None)

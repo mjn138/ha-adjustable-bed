@@ -10250,6 +10250,15 @@
       "richmat_mh_foot_massage_intensity": {
         "name": "Foot massage intensity"
       },
+      "sleeptracker_head_target": {
+        "name": "Back target position"
+      },
+      "sleeptracker_foot_target": {
+        "name": "Legs target position"
+      },
+      "sleeptracker_lumbar_target": {
+        "name": "Lumbar target position"
+      },
       "sleeptracker_wave_minutes": {
         "name": "Relaxation duration"
       },

@@ -108,7 +108,16 @@ _OPTION_FIELDS: Final = frozenset(
         *(side + suffix for side in ("left", "right") for suffix in ("_mode", "_curve")),
     }
 )
-_NUMBER_FIELDS: Final = frozenset({"wave_minutes", "left_level", "right_level"})
+_NUMBER_FIELDS: Final = frozenset(
+    {
+        "wave_minutes",
+        "left_level",
+        "right_level",
+        "head_pulse_count",
+        "foot_pulse_count",
+        "lumbar_pulse_count",
+    }
+)
 
 
 def _option_key(field: str) -> StateKey[str | None]:
@@ -1199,6 +1208,29 @@ class SleeptrackerController(BedController):
                     card=CARD_MASSAGE,
                 )
             )
+        axes: tuple[p.Axis, ...] = (
+            ("head", "foot", "lumbar") if self._model.lumbar else ("head", "foot")
+        )
+        for axis in axes:
+
+            async def seek(ctrl: BedController, value: float, target: p.Axis = axis) -> None:
+                selected = _controller(ctrl)
+                await selected._control(
+                    p.seek({target: int(value)}, selected._unit, selected._token)
+                )
+
+            # Absolute target in motor pulses; state is the last reported count.
+            specs.append(
+                ControllerNumberSpec(
+                    "sleeptracker_" + axis + "_target",
+                    "sleeptracker_" + axis + "_target",
+                    _number_key(axis + "_pulse_count"),
+                    0,
+                    p.MAX_PULSE_COUNT,
+                    1,
+                    seek,
+                )
+            )
         if self._model.breeze:
             fan_sides: tuple[p.FanSide, ...] = ("left", "right")
             for side in fan_sides:
@@ -1254,7 +1286,7 @@ class SleeptrackerController(BedController):
             ControllerStateSensorSpec(
                 "sleeptracker_" + axis + "_pulse_count",
                 "sleeptracker_" + axis + "_pulse_count",
-                _field_key(axis + "_pulse_count"),
+                _number_key(axis + "_pulse_count"),
                 "mdi:angle-acute",
                 entity_registry_enabled_default=True,
                 state_class=SensorStateClass.MEASUREMENT,

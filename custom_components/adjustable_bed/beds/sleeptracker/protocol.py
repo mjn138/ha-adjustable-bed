@@ -37,6 +37,8 @@ PRESETS = ("all_flat", "zero_g", "anti_snore", "user_favorite", "tv_pc", "favori
 # The premium remote draws reported strengths 4/6/8 as one to three bars and
 # any other value as none.
 STRENGTH_LEVELS = {4: "1", 6: "2", 8: "3"}
+# Upper bound for an absolute pulse-count target; the motors stop at their own limits.
+MAX_PULSE_COUNT = 20000
 # Reported massagePattern 1-3 is Wave Form One/Two/Three; the app draws any
 # other value as off (split processors were seen idling at 4).
 PATTERNS = {1: "one", 2: "two", 3: "three"}
@@ -256,6 +258,31 @@ def animation(statements: list[Json], token: str | None) -> bytes:
         token,
         operation="motor-animation",
         compact=True,
+    )
+
+
+def seek(counts: Mapping[str, int], side: int, token: str | None) -> bytes:
+    """Move axes to absolute motor pulse counts, as the app's animation statement does."""
+    for axis, count in counts.items():
+        if axis not in ("head", "foot", "lumbar") or not 0 <= count <= MAX_PULSE_COUNT:
+            raise ValueError("Pulse count target out of range")
+    return animation(
+        [
+            {
+                "type": "command",
+                "command": {
+                    "pulseCounts": {
+                        "position": {"side": side},
+                        "pulseCountSettings": [
+                            {"location": axis, "pulseCount": int(count)}
+                            for axis, count in counts.items()
+                        ],
+                    }
+                },
+                "startDelayMs": 0,
+            }
+        ],
+        token,
     )
 
 
