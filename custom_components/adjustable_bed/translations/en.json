@@ -7825,6 +7825,15 @@
       "sleeptracker_layout": {
         "name": "Foundation layout"
       },
+      "sleeptracker_head_pulse_count": {
+        "name": "Back position"
+      },
+      "sleeptracker_foot_pulse_count": {
+        "name": "Legs position"
+      },
+      "sleeptracker_lumbar_pulse_count": {
+        "name": "Lumbar position"
+      },
       "sleeptracker_left_commanded_timer_seconds": {
         "name": "Left ActiveBreeze run time"
       },
@@ -9617,6 +9626,9 @@
       },
       "richmat_mh_smart_light_lock": {
         "name": "Smart light lock"
+      },
+      "sleeptracker_wireless_sync": {
+        "name": "Wireless sync"
       },
       "sleeptracker_light_on": {
         "name": "Safety light"

@@ -525,3 +525,30 @@ def test_speaker_sync_matches_the_issue693_vectors(on, action, side) -> None:
         "request": {"speakerSync": {"action": action, "position": {"side": side}}},
     }
     assert list(value["request"]["speakerSync"]) == ["action", "position"]
+
+
+def test_status_reads_motor_pulse_counts_and_sync() -> None:
+    value = {
+        "body": {
+            "snapshots": [
+                {
+                    "side": 0,
+                    "head": {"massage": {"active": False, "strength": 0}, "motor": {"pulseCount": 5609}},
+                    "foot": {"massage": {"active": False, "strength": 0}, "motor": {"pulseCount": 10882}},
+                    "lumbar": {"massage": {"active": False, "strength": 0}, "motor": {"pulseCount": 0}},
+                    "wirelessSync": True,
+                    "splitFan": 0,
+                }
+            ]
+        }
+    }
+    state = p.status(value, 0, {"head_pulse_count": 1})
+    assert state["head_pulse_count"] == 5609
+    assert state["foot_pulse_count"] == 10882
+    assert state["lumbar_pulse_count"] == 0
+    assert state["wireless_sync"] is True
+    assert state["split_fan"] == 0
+    # A reply without motor data keeps the last reported count.
+    kept = p.status({"body": {"snapshots": [{"massagePattern": 1}]}}, 0, state)
+    assert kept["head_pulse_count"] == 5609
+    assert "wireless_sync" in kept

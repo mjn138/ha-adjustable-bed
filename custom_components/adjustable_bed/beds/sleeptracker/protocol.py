@@ -547,6 +547,16 @@ def status(
             strength = integer(child(child(snapshot, axis), "massage").get("strength"))
             updates["massage_" + axis + "_strength"] = strength
             updates["massage_" + axis + "_level"] = STRENGTH_LEVELS.get(strength, "off")
+        # Raw motor pulse counts. The processor sends no ticks-per-degree, so the
+        # count is published as reported; only fields the reply carries update.
+        for axis in ("head", "foot", "lumbar"):
+            motor = child(child(snapshot, axis), "motor")
+            if "pulseCount" in motor:
+                updates[axis + "_pulse_count"] = integer(motor["pulseCount"])
+        if "wirelessSync" in snapshot:
+            updates["wireless_sync"] = boolean(snapshot["wirelessSync"])
+        if "splitFan" in snapshot:
+            updates["split_fan"] = integer(snapshot["splitFan"])
         fan_value = child(snapshot, "fan")
         for side in ("left", "right"):
             if (key := side + "IsHeating") in fan_value:

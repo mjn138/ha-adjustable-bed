@@ -9,6 +9,8 @@ from contextlib import suppress
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Final, Literal
 
+from homeassistant.components.sensor import SensorStateClass
+
 from ...card import (
     CARD_CLIMATE,
     CARD_LIGHT_TOGGLE,
@@ -1236,6 +1238,7 @@ class SleeptrackerController(BedController):
         keys = ["layout"]
         if self._model.breeze:
             keys.extend(side + "_commanded_timer_seconds" for side in ("left", "right"))
+        positions = ("head", "foot", "lumbar") if self._model.lumbar else ("head", "foot")
         return tuple(
             ControllerStateSensorSpec(
                 "sleeptracker_" + key,
@@ -1246,6 +1249,18 @@ class SleeptrackerController(BedController):
                 entity_registry_enabled_default=False,
             )
             for key in keys
+        ) + tuple(
+            # The motor's reported pulse count: a raw position, not an angle.
+            ControllerStateSensorSpec(
+                "sleeptracker_" + axis + "_pulse_count",
+                "sleeptracker_" + axis + "_pulse_count",
+                _field_key(axis + "_pulse_count"),
+                "mdi:angle-acute",
+                entity_registry_enabled_default=True,
+                state_class=SensorStateClass.MEASUREMENT,
+                entity_category=None,
+            )
+            for axis in positions
         )
 
     async def set_sound_massage(self, on: bool) -> None:
@@ -1276,6 +1291,13 @@ class SleeptrackerController(BedController):
     @property
     def controller_state_binary_sensor_specs(self) -> tuple[ControllerStateBinarySensorSpec, ...]:
         return (
+            ControllerStateBinarySensorSpec(
+                "sleeptracker_wireless_sync",
+                "sleeptracker_wireless_sync",
+                _field_key("wireless_sync"),
+                "mdi:link-variant",
+                entity_registry_enabled_default=True,
+            ),
             ControllerStateBinarySensorSpec(
                 "sleeptracker_light_on",
                 "sleeptracker_light_on",
