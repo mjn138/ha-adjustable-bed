@@ -517,7 +517,12 @@ def reply_shape(value: dict[str, Json]) -> str:
         return f"body keys={sorted(body)}"
     return (
         "; ".join(
-            f"snapshot side={item.get('side')} keys={sorted(item)}"
+            f"snapshot side={item.get('side')} keys={sorted(item)} motors="
+            + str({
+                k: item[k].get("motor") if isinstance(item[k], dict) else item[k]
+                for k in ("head", "foot", "lumbar", "headTilt", "busyWithCommand")
+                if k in item
+            })
             if isinstance(item, dict)
             else f"snapshot {type(item).__name__}"
             for item in snapshots
@@ -580,6 +585,10 @@ def status(
             motor = child(child(snapshot, axis), "motor")
             if "pulseCount" in motor:
                 updates[axis + "_pulse_count"] = integer(motor["pulseCount"])
+        # The head-tilt (pillow) motor reports its own pulse count at the top level.
+        tilt = child(child(snapshot, "headTilt"), "motor")
+        if "pulseCount" in tilt:
+            updates["tilt_pulse_count"] = integer(tilt["pulseCount"])
         if "wirelessSync" in snapshot:
             updates["wireless_sync"] = boolean(snapshot["wirelessSync"])
         if "splitFan" in snapshot:

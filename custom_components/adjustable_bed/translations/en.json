@@ -7834,6 +7834,9 @@
       "sleeptracker_lumbar_pulse_count": {
         "name": "Lumbar position"
       },
+      "sleeptracker_tilt_pulse_count": {
+        "name": "Head tilt position"
+      },
       "sleeptracker_left_commanded_timer_seconds": {
         "name": "Left ActiveBreeze run time"
       },

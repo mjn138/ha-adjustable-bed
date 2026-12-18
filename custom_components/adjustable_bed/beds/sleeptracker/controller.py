@@ -116,6 +116,7 @@ _NUMBER_FIELDS: Final = frozenset(
         "head_pulse_count",
         "foot_pulse_count",
         "lumbar_pulse_count",
+        "tilt_pulse_count",
     }
 )
 
@@ -1270,7 +1271,10 @@ class SleeptrackerController(BedController):
         keys = ["layout"]
         if self._model.breeze:
             keys.extend(side + "_commanded_timer_seconds" for side in ("left", "right"))
-        positions = ("head", "foot", "lumbar") if self._model.lumbar else ("head", "foot")
+        positions: tuple[str, ...] = (
+            ("head", "foot", "lumbar") if self._model.lumbar else ("head", "foot")
+        )
+        positions = (*positions, "tilt")
         return tuple(
             ControllerStateSensorSpec(
                 "sleeptracker_" + key,
